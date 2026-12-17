@@ -1,0 +1,6 @@
+{
+  "name": "BAZAROOO",
+  "description": "Discover. Create. Sell. — Global Social Commerce Platform with video discovery, international stores, creator affiliates, and verified seller plans.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

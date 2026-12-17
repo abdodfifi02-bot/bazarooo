@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "bazarooo-api",
+  "main": "worker/index.ts",
+  "compatibility_date": "2025-09-01",
+  "observability": { "enabled": true },
+  // Secrets (SUPABASE_*, SESSION_SECRET, PAYPAL_*) are set with `wrangler secret put --env <env>`.
+  // They must never be committed here.
+  "vars": {},
+  // Environments. Deploy staging first; production only after staging passes and is approved.
+  // The Worker name differs from the existing "bazarooo" Worker, so nothing is overwritten.
+  "env": {
+    "staging": {
+      "name": "bazarooo-api-staging",
+      "observability": { "enabled": true }
+    },
+    "production": {
+      "name": "bazarooo-api",
+      "observability": { "enabled": true }
+    }
+  }
+}

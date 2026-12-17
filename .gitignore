@@ -1,0 +1,20 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+
+# Local user records and payment verification artifacts (never publish)
+data/*.json
+uploads/payment-proofs/**
+.aistudio/**
+
+dev-dist/
+
+# Local Worker secrets (wrangler dev). Never commit.
+.dev.vars
+.dev.vars.*
+.wrangler/
