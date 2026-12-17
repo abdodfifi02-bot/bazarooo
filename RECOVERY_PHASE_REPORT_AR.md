@@ -2,7 +2,7 @@
 
 ## الحالة التنفيذية
 
-تمت متابعة الاستعادة داخل نسخة العمل المحلية فقط. لم يُنفذ أي تغيير مباشر على GitHub أو Cloudflare أو Supabase في هذه المرحلة. لم تُطبق أي migration جديدة، ولم تُحذف جداول أو أعمدة أو بيانات.
+تمت استعادة المشروع داخل فرع GitHub مستقل باسم `recovery/full-supabase-migration`. أُنشئ Pull Request رقم 1 إلى `main`، ولم يُنفذ merge أو Cloudflare deployment أو migration جديدة على Supabase. لم تُحذف جداول أو أعمدة أو بيانات.
 
 المشروع غير Production Ready حتى الآن لأن معظم المسارات ما زالت تعتمد على JSON المحلي، ولأن RPCs التجارية الذرية لم تُطبق أو تُختبر ضد Supabase الحقيقي.
 
@@ -102,6 +102,13 @@ BAZAROOO_ATOMIC_COMMERCE=true
 
 لم يُغير Cloudflare configuration ولم يتم أي deployment.
 
+## GitHub Recovery Branch وPull Request
+
+- الفرع: `recovery/full-supabase-migration`
+- commit: `ad4b095c1dceedecda4142de0cca3a77671397f0`
+- Pull Request: https://github.com/abdodfifi02-bot/bazarooo/pull/1
+- الحالة: مفتوح، غير مدموج، ولا يوجد deployment.
+
 ## الملفات التي تغيرت في هذه المرحلة
 
 - `src/server/supabaseRepository.ts`
@@ -119,5 +126,5 @@ BAZAROOO_ATOMIC_COMMERCE=true
 4. إضافة RPCs ذرية للـpayments والـrefunds والـwallet/withdrawals، وعدم تنفيذ هذه العمليات عبر read-modify-write في الذاكرة.
 5. تشغيل الاختبارات الحقيقية لـnormal users وadmins وsuper admins وunauthenticated users وlinked accounts ضد Supabase.
 6. توحيد runtime architecture للـExpress API والـWorker قبل أي Cloudflare staging.
-7. بعد اكتمال الفحوص فقط، إنشاء recovery branch وPull Request دون merge أو production deployment.
+7. مراجعة Pull Request الحالي ثم تنفيذ merge فقط بعد موافقة منفصلة.
 8. طلب موافقة منفصلة قبل تطبيق migrations أو إجراء أي نشر أو تغيير DNS.
