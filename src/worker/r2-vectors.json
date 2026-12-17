@@ -1,0 +1,20 @@
+{
+ "V1": {
+  "method": "GET",
+  "key": "bazarooo-private/payment-proofs/s1/proof-1.pdf",
+  "expires": 900,
+  "url": "https://acct0000000000000000000000000000.r2.cloudflarestorage.com/bazarooo-private/payment-proofs/s1/proof-1.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDTESTKEY0000000000%2F20261206%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261206T120000Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=bd862fdafd7b0b1403d22ded06d78c4e6287d443316dd96916cb6a5911e3ddbd"
+ },
+ "V2": {
+  "method": "PUT",
+  "key": "bazarooo-media/product-images/store-1/img 1.jpg",
+  "expires": 3600,
+  "url": "https://acct0000000000000000000000000000.r2.cloudflarestorage.com/bazarooo-media/product-images/store-1/img%201.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDTESTKEY0000000000%2F20261206%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261206T120000Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=4250f6699aa1c79ee8c0b74676bc7d0d818ec65cbb1f44ec40dd1bd83451a0c0"
+ },
+ "V3": {
+  "method": "GET",
+  "key": "bazarooo-private/payment-proofs/s1/فاتورة (1).pdf",
+  "expires": 300,
+  "url": "https://acct0000000000000000000000000000.r2.cloudflarestorage.com/bazarooo-private/payment-proofs/s1/%D9%81%D8%A7%D8%AA%D9%88%D8%B1%D8%A9%20%281%29.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIDTESTKEY0000000000%2F20261206%2Fauto%2Fs3%2Faws4_request&X-Amz-Date=20261206T120000Z&X-Amz-Expires=300&X-Amz-SignedHeaders=host&X-Amz-Signature=8c9b244383f09b73a32f8fc0adeadfaf8b8f5611b54d0da7205a3854aca79894"
+ }
+}
