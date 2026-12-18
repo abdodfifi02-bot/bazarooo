@@ -219,10 +219,12 @@ export function AuthAndProfileView({ mode }: { mode: 'auth' | 'profile' }) {
     setSubmitting(true);
     try {
       const res = await apiFetch<{
-        user: Profile;
+        user?: Profile;
         myStore?: Store | null;
         affiliateProfile?: AffiliateProfile | null;
-        token: string;
+        token?: string;
+        requires_email_confirmation?: boolean;
+        message?: string;
       }>('/api/auth/register', {
         method: 'POST',
         body: JSON.stringify({
@@ -237,6 +239,17 @@ export function AuthAndProfileView({ mode }: { mode: 'auth' | 'profile' }) {
           referral_code: isMerchantRole(role) && referralCode.trim() ? referralCode.trim() : undefined,
         }),
       });
+      if (!res.user || !res.token) {
+        pushToast(
+          res.message ||
+            (lang === 'ar'
+              ? 'تم إنشاء الحساب. تحقق من بريدك الإلكتروني قبل تسجيل الدخول.'
+              : 'Account created. Check your email before signing in.'),
+          'info'
+        );
+        setAuthTab('login');
+        return;
+      }
       try {
         localStorage.removeItem('bazarooo_ref');
       } catch {

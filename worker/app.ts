@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { requireAuth, type AuthVariables, type FetchLike } from './auth.ts';
 import { bootstrap, CatalogError, getStore, listProducts, listStores } from './catalog.ts';
+import { AuthServiceError, buildAuthContext, loginUser, registerUser, requestPasswordReset, updateProfile } from './auth-service.ts';
 
 /**
  * Cloudflare Worker bindings. Values are supplied by `wrangler secret put` /
@@ -21,6 +22,19 @@ export const WORKER_API_VERSION = '0.2.0';
 
 function isSet(value: unknown): boolean {
   return typeof value === 'string' && value.trim().length > 0;
+}
+
+async function jsonBody(c: { req: { json: <T>() => Promise<T> } }) {
+  try {
+    return await c.req.json<Record<string, unknown>>();
+  } catch {
+    throw new AuthServiceError(400, 'Invalid JSON body');
+  }
+}
+
+function authErrorResponse(c: { json: (body: unknown, status?: number) => Response }, error: unknown) {
+  const failure = error instanceof AuthServiceError ? error : new AuthServiceError(503, 'Authentication service unavailable');
+  return c.json({ error: failure.message }, failure.status as 400 | 401 | 403 | 404 | 409 | 429 | 503);
 }
 
 export interface WorkerDeps {
@@ -56,6 +70,52 @@ export function createWorkerApp(deps: WorkerDeps = {}): Hono<{ Bindings: WorkerE
     c.header('Cache-Control', 'no-store');
     const user = c.get('user');
     return c.json({ id: user.id, email: user.email, role: user.role, roles: user.roles });
+  });
+
+  app.get('/api/auth/me', requireAuth(deps.fetchImpl ?? fetch), async (c) => {
+    try {
+      const user = c.get('user');
+      return c.json(await buildAuthContext(c.env ?? {}, user.id, user.email));
+    } catch (error) {
+      return authErrorResponse(c, error);
+    }
+  });
+
+  app.post('/api/auth/register', async (c) => {
+    try {
+      const result = await registerUser(c.env ?? {}, await jsonBody(c));
+      return c.json(result, 'requires_email_confirmation' in result ? 202 : 201);
+    } catch (error) {
+      return authErrorResponse(c, error);
+    }
+  });
+
+  app.post('/api/auth/login', async (c) => {
+    try {
+      return c.json(await loginUser(c.env ?? {}, await jsonBody(c)));
+    } catch (error) {
+      return authErrorResponse(c, error);
+    }
+  });
+
+  app.post('/api/auth/logout', (c) => c.json({ ok: true }));
+
+  app.post('/api/auth/forgot-password', async (c) => {
+    try {
+      const body = await jsonBody(c);
+      return c.json(await requestPasswordReset(c.env ?? {}, String(body.email || ''), body.redirect_to ? String(body.redirect_to) : undefined));
+    } catch (error) {
+      return authErrorResponse(c, error);
+    }
+  });
+
+  app.put('/api/auth/profile', requireAuth(deps.fetchImpl ?? fetch), async (c) => {
+    try {
+      const user = c.get('user');
+      return c.json(await updateProfile(c.env ?? {}, user.id, await jsonBody(c)));
+    } catch (error) {
+      return authErrorResponse(c, error);
+    }
   });
 
   app.get('/api/products', async (c) => {
