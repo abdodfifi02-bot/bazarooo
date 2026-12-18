@@ -78,3 +78,14 @@ A separate `wrangler.pages.jsonc` now defines the Pages project and `dist` outpu
 - Worker staging deploy: `npm run deploy:worker:staging` (only after its API routes and bindings are complete and staging approval is given).
 
 **Important:** Pages deployment publishes the frontend only. It does not make the current partial Worker a complete backend. Do not point production traffic at `/api/*` until every required route has been migrated and tested, or a separate persistent Node API host has been configured.
+
+
+## 8. Verified staging status (18 December 2026)
+
+A real Cloudflare staging deployment now exists and was tested from outside the sandbox. The frontend is available at `https://84815b35.bazarooo-web-staging.pages.dev`, and the API Worker is available at `https://bazarooo-api-staging.abdodfifi02.workers.dev`. Pages has `VITE_API_BASE_URL` configured for both preview and production build environments; no service-role key is exposed to the browser.
+
+The verified Worker routes are `/api/health`, `/api/me`, `/api/products`, `/api/stores`, `/api/stores/:value`, and `/api/bootstrap`. The catalog routes read from Supabase server-side and returned HTTP 200 in staging. The current database has no application rows, so products, stores, categories, countries, and currencies currently return empty arrays. `/api/me` rejects unauthenticated requests. Unknown API routes still return JSON 404 by design.
+
+The complete Express route surface has not yet been ported to Workers. Orders, inventory writes, payments, wallet, subscriptions, affiliate flows, media uploads, reels/stories, Safe Deal, seller dashboard, employee workflows, and administrator workflows remain release blockers. The application is therefore staging-verified for the frontend and initial read-only catalog slice, but it is not production-ready.
+
+The latest verification results are: `npm test` passed with 114 tests and one skipped test; `npm run lint` passed; `npm run typecheck:worker` passed; `npm run build:worker` passed as a dry-run; and the Pages build/deploy stages all completed successfully. Production deployment and DNS changes remain separately gated and have not been performed.
