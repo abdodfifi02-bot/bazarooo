@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { requireAuth, type AuthVariables, type FetchLike } from './auth.ts';
+import { bootstrap, CatalogError, getStore, listProducts, listStores } from './catalog.ts';
 
 /**
  * Cloudflare Worker bindings. Values are supplied by `wrangler secret put` /
@@ -55,6 +56,42 @@ export function createWorkerApp(deps: WorkerDeps = {}): Hono<{ Bindings: WorkerE
     c.header('Cache-Control', 'no-store');
     const user = c.get('user');
     return c.json({ id: user.id, email: user.email, role: user.role, roles: user.roles });
+  });
+
+  app.get('/api/products', async (c) => {
+    try {
+      return c.json(await listProducts(c.env ?? {}, new URL(c.req.url)));
+    } catch (error) {
+      const failure = error instanceof CatalogError ? error : new CatalogError();
+      return c.json({ error: failure.message }, failure.status as 404 | 500 | 503);
+    }
+  });
+
+  app.get('/api/stores', async (c) => {
+    try {
+      return c.json(await listStores(c.env ?? {}, new URL(c.req.url)));
+    } catch (error) {
+      const failure = error instanceof CatalogError ? error : new CatalogError();
+      return c.json({ error: failure.message }, failure.status as 404 | 500 | 503);
+    }
+  });
+
+  app.get('/api/stores/:value', async (c) => {
+    try {
+      return c.json({ store: await getStore(c.env ?? {}, c.req.param('value')) });
+    } catch (error) {
+      const failure = error instanceof CatalogError ? error : new CatalogError();
+      return c.json({ error: failure.message }, failure.status as 404 | 500 | 503);
+    }
+  });
+
+  app.get('/api/bootstrap', async (c) => {
+    try {
+      return c.json(await bootstrap(c.env ?? {}));
+    } catch (error) {
+      const failure = error instanceof CatalogError ? error : new CatalogError();
+      return c.json({ error: failure.message }, failure.status as 404 | 500 | 503);
+    }
   });
 
   // Mirrors the Express server's JSON 404 for unknown /api routes.
