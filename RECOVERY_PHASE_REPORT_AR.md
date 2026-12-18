@@ -128,3 +128,39 @@ BAZAROOO_ATOMIC_COMMERCE=true
 6. توحيد runtime architecture للـExpress API والـWorker قبل أي Cloudflare staging.
 7. مراجعة Pull Request الحالي ثم تنفيذ merge فقط بعد موافقة منفصلة.
 8. طلب موافقة منفصلة قبل تطبيق migrations أو إجراء أي نشر أو تغيير DNS.
+
+
+## ملحق تحديث Cloudflare staging — 18 ديسمبر 2026
+
+تم إنشاء staging فعلي والتحقق منه خارجياً، مع إبقاء production دون نشر:
+
+- Pages project: `bazarooo-web-staging`
+- آخر Pages deployment ناجح: `https://84815b35.bazarooo-web-staging.pages.dev`
+- Worker staging: `https://bazarooo-api-staging.abdodfifi02.workers.dev`
+- آخر commit على الفرع: `9a659d713df00a57cb9a4a72a71a51a04d824756`
+- Pull Request: https://github.com/abdodfifi02-bot/bazarooo/pull/1 — ما زال مفتوحاً وغير مدموج.
+- تم ضبط `VITE_API_BASE_URL` في Pages preview وproduction ليشير إلى Worker staging، دون وضع أي service key في الواجهة.
+
+التحقق الخارجي الفعلي:
+
+- Pages `/` و`/marketplace`: HTTP 200 وتظهر واجهة BAZAROOO العربية.
+- Worker `/api/health`: HTTP 200، وجميع متغيرات Supabase و`SESSION_SECRET` المخصصة للـstaging ظاهرة كـconfigured دون كشف قيمها، وPayPal غير مفعّل.
+- Worker `/api/products?limit=5`: HTTP 200، استجابة Supabase حقيقية بشكل `{ products, total, hasMore, limit, offset }`؛ القاعدة الحالية فارغة لذلك `total=0`.
+- Worker `/api/stores?limit=5`: HTTP 200 باستجابة Supabase حقيقية؛ `total=0`.
+- Worker `/api/bootstrap`: HTTP 200، والجداول العامة تعيد مصفوفات فارغة لأن قاعدة staging الحالية فارغة.
+- Worker `/api/me` بلا token: بقي محمياً ويرفض الطلب غير الموثق.
+- Pages `/api/health`: لا يُعامل كـbackend، ويعيد صفحة 404؛ وهذا مقصود لأن API منفصل على Worker ولا يوجد SPA fallback لمسارات API.
+
+### ما تم ترحيله إلى Worker فعلياً
+
+المصدر Hono في `worker/` أصبح يحتوي routes عامة لـ`GET /api/products` و`GET /api/stores` و`GET /api/stores/:value` و`GET /api/bootstrap`، مع قراءة server-side من Supabase وعدم استخدام JSON المحلي. تم نشر نسخة staging مكافئة عبر Cloudflare API، واختبارها خارجياً. ما زالت عمليات الكتابة والمصادقة الكاملة والطلبات والمخزون والمدفوعات والمحفظة وSafe Deal والرفع ولوحات seller/admin غير مكتملة على Worker.
+
+### نتائج التحقق الأخيرة
+
+- `npm test`: 114 ناجحة، و1 متخطى، و0 فاشلة.
+- `npm run lint`: ناجح.
+- `npm run typecheck:worker`: ناجح.
+- `npm run build:worker`: ناجح كـdry-run.
+- Pages build/deploy: ناجح.
+
+**الحكم:** staging frontend وcatalog read API يعملان فعلياً، لكن المشروع ليس Production Ready. لا يجوز نشر production أو توجيه جميع API routes إليه قبل إكمال route parity واختبارات Auth/RLS والكتابة الذرية والرفع وSafe Deal والمدفوعات.
