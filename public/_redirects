@@ -1,3 +1,2 @@
-# Cloudflare Pages SPA routing fallback
-# API requests should be proxied or served via VITE_API_BASE_URL (e.g. https://api.bazarooo.com)
-/* /index.html 200
+# Cloudflare Pages handles SPA fallback automatically when no matching asset exists.
+# API requests use VITE_API_BASE_URL and must never fall back to index.html.
